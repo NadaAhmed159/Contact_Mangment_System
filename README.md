@@ -91,15 +91,15 @@ SearchByPhone.search   : query:string -> ContactBook -> Contact list
 
 ## Team
 
-| Member                     | Responsibility                                                      |
-| -------------------------- | ------------------------------------------------------------------- |
-| NAME 1 (Lead / repo owner) | Skeleton, `Models.fs`, `Program.fs`, integration, README, PR review |
-| NAME 2                     | `Validation.fs`, `AddContact.fs`                                    |
-| NAME 3                     | `SearchByName.fs`                                                   |
-| NAME 4                     | `SearchByPhone.fs`, tests                                           |
-| NAME 5                     | `EditContact.fs`                                                    |
-| NAME 6                     | `DeleteContact.fs`, `Storage.fs`                                    |
-| NAME 7                     | `MainForm.fs` (GUI)                                                 |
+| Member        | Responsibility                                                                       |
+| ------------- | ------------------------------------------------------------------------------------ |
+| @NadaAhmed159 | Skeleton, `Models.fs` ,`Validation.fs`, `Program.fs`, integration, README, PR review |
+| NAME 2        | `AddContact.fs`                                                                      |
+| @YaraHossam1  | `SearchByName.fs`                                                                    |
+| NAME 4        | `SearchByPhone.fs`                                                                   |
+| NAME 5        | `EditContact.fs`                                                                     |
+| NAME 6        | `DeleteContact.fs`, `Storage.fs`                                                     |
+| NAME 7        | `MainForm.fs` (GUI)                                                                  |
 
 ## Contributing workflow
 
