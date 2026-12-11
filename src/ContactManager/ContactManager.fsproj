@@ -7,6 +7,7 @@
     <Compile Include="Models.fs" />
     <Compile Include="Validation.fs" />
     <Compile Include="AddContact.fs"/>
+    <Compile Include="EditContact.fs" />
     <Compile Include="Storage.fs" />
     <Compile Include="MainForm.fs" />
     <Compile Include="Program.fs" />
