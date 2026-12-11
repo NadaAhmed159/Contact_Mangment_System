@@ -1,14 +1,17 @@
 module MainForm
 
+open System
+open System.Drawing
 open System.Windows.Forms
 open Models
 
 let create () : Form =
-    let form = new Form(Text = "Contact Manager", Width = 760, Height = 460)
+    let form = new Form(Text = "Contact Manager", Width = 760, Height = 500)
 
-    let root = new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3)
+    let root = new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4)
     root.Padding <- Padding(8)
     root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76.0f)) |> ignore
+    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38.0f)) |> ignore
     root.RowStyles.Add(new RowStyle(SizeType.Percent, 100.0f)) |> ignore
     root.RowStyles.Add(new RowStyle(SizeType.Absolute, 0.0f)) |> ignore
 
@@ -38,10 +41,39 @@ let create () : Form =
     inputPanel.Controls.Add(emailInput, 2, 1) |> ignore
     inputPanel.Controls.Add(addButton, 3, 1) |> ignore
 
+    let searchPanel =
+        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = Padding(0, 4, 0, 4))
+
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
+
+    let searchLabel =
+        new Label(Text = "Search by name", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft)
+
+    let searchInput = new TextBox(Dock = DockStyle.Fill)
+
+    searchPanel.Controls.Add(searchLabel, 0, 0) |> ignore
+    searchPanel.Controls.Add(searchInput, 1, 0) |> ignore
+
+    let listContainer = new Panel(Dock = DockStyle.Fill)
+
     let list = new ListView(Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false)
     list.Columns.Add("Name", 220) |> ignore
     list.Columns.Add("Phone", 180) |> ignore
     list.Columns.Add("Email", 280) |> ignore
+
+    let noResultsLabel =
+        new Label(
+            Text = "No contacts found.",
+            Dock = DockStyle.Top,
+            Height = 28,
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = Color.DimGray,
+            Visible = false
+        )
+
+    listContainer.Controls.Add(list)
+    listContainer.Controls.Add(noResultsLabel)
 
     let actionPanel =
         new FlowLayoutPanel(Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Padding = Padding(0, 6, 0, 0), Visible = false)
@@ -50,8 +82,9 @@ let create () : Form =
     actionPanel.Controls.Add(deleteButton)
 
     root.Controls.Add(inputPanel, 0, 0) |> ignore
-    root.Controls.Add(list, 0, 1) |> ignore
-    root.Controls.Add(actionPanel, 0, 2) |> ignore
+    root.Controls.Add(searchPanel, 0, 1) |> ignore
+    root.Controls.Add(listContainer, 0, 2) |> ignore
+    root.Controls.Add(actionPanel, 0, 3) |> ignore
     form.Controls.Add(root)
 
     let book = ref emptyBook
@@ -61,6 +94,7 @@ let create () : Form =
         book.Value <- savedContacts
     | Error error ->
         addButton.Enabled <- false
+        searchInput.Enabled <- false
         deleteButton.Enabled <- false
         MessageBox.Show(error, "Could not load contacts") |> ignore
 
@@ -68,20 +102,27 @@ let create () : Form =
         let hasSelection = list.SelectedItems.Count > 0 && deleteButton.Enabled
         deleteButton.Visible <- hasSelection
         actionPanel.Visible <- hasSelection
-        root.RowStyles.[2].Height <- if hasSelection then 42.0f else 0.0f
+        root.RowStyles.[3].Height <- if hasSelection then 42.0f else 0.0f
 
-    let refresh () =
+    let displayContacts (contacts: Contact list) =
         list.Items.Clear()
 
-        book.Value
-        |> Map.iter (fun _ contact ->
+        contacts
+        |> List.iter (fun contact ->
             let item = new ListViewItem(contact.Name)
             item.Tag <- contact
             item.SubItems.Add(contact.Phone) |> ignore
             item.SubItems.Add(contact.Email) |> ignore
             list.Items.Add(item) |> ignore)
 
+    let refresh () =
+        let matchingContacts = SearchContact.searchByName searchInput.Text book.Value
+        displayContacts matchingContacts
+        let hasSearchQuery = not (String.IsNullOrWhiteSpace searchInput.Text)
+        noResultsLabel.Visible <- hasSearchQuery && List.isEmpty matchingContacts
         updateDeleteVisibility ()
+
+    searchInput.TextChanged.Add(fun _ -> refresh ())
 
     list.SelectedIndexChanged.Add(fun _ -> updateDeleteVisibility ())
 
