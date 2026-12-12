@@ -10,6 +10,7 @@
     <Compile Include="DeleteContact.fs" />
     <Compile Include="EditContact.fs" />
     <Compile Include="SearchContact.fs" />
+    <Compile Include="SearchByPhone.fs" />
     <Compile Include="Storage.fs" />
     <Compile Include="MainForm.fs" />
     <Compile Include="Program.fs" />
