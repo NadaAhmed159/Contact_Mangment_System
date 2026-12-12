@@ -42,18 +42,24 @@ let create () : Form =
     inputPanel.Controls.Add(addButton, 3, 1) |> ignore
 
     let searchPanel =
-        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = Padding(0, 4, 0, 4))
+        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = Padding(0, 4, 0, 4))
 
-    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120.0f)) |> ignore
     searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
 
     let searchLabel =
-        new Label(Text = "Search by name", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft)
+        new Label(Text = "Search by", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft)
 
+    let searchMode = new ComboBox(Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList)
+    searchMode.Items.Add("Name") |> ignore
+    searchMode.Items.Add("Phone") |> ignore
+    searchMode.SelectedIndex <- 0
     let searchInput = new TextBox(Dock = DockStyle.Fill)
 
     searchPanel.Controls.Add(searchLabel, 0, 0) |> ignore
-    searchPanel.Controls.Add(searchInput, 1, 0) |> ignore
+    searchPanel.Controls.Add(searchMode, 1, 0) |> ignore
+    searchPanel.Controls.Add(searchInput, 2, 0) |> ignore
 
     let listContainer = new Panel(Dock = DockStyle.Fill)
 
@@ -95,6 +101,7 @@ let create () : Form =
     | Error error ->
         addButton.Enabled <- false
         searchInput.Enabled <- false
+        searchMode.Enabled <- false
         deleteButton.Enabled <- false
         MessageBox.Show(error, "Could not load contacts") |> ignore
 
@@ -116,13 +123,19 @@ let create () : Form =
             list.Items.Add(item) |> ignore)
 
     let refresh () =
-        let matchingContacts = SearchContact.searchByName searchInput.Text book.Value
+        let matchingContacts =
+            if searchMode.SelectedIndex = 1 then
+                SearchByPhone.searchByPhone searchInput.Text book.Value
+            else
+                SearchContact.searchByName searchInput.Text book.Value
+
         displayContacts matchingContacts
         let hasSearchQuery = not (String.IsNullOrWhiteSpace searchInput.Text)
         noResultsLabel.Visible <- hasSearchQuery && List.isEmpty matchingContacts
         updateDeleteVisibility ()
 
     searchInput.TextChanged.Add(fun _ -> refresh ())
+    searchMode.SelectedIndexChanged.Add(fun _ -> refresh ())
 
     list.SelectedIndexChanged.Add(fun _ -> updateDeleteVisibility ())
 

@@ -9,7 +9,7 @@ Users can add, search, edit, and delete contacts through a GUI. The logic is wri
 | --------------- | ------------------------------------------------- |
 | Add contact     | Name, phone number, email, with validation        |
 | Search by name  | Case-insensitive, partial match                   |
-| Search by phone | Partial match                                     |
+| Search by phone | Partial match; phone formatting is ignored        |
 | Edit contact    | Update any field, re-validated                    |
 | Delete contact  | Remove the selected contact (with confirmation)   |
 | Persistence     | Contacts are saved to and loaded from a JSON file |
@@ -78,7 +78,7 @@ AddContact.add         : name:string -> phone:string -> email:string -> ContactB
 EditContact.edit       : id:int -> name:string -> phone:string -> email:string -> ContactBook -> Result<ContactBook, string>
 DeleteContact.delete   : id:int -> ContactBook -> Result<ContactBook, string>
 SearchByName.search    : query:string -> ContactBook -> Contact list
-SearchByPhone.search   : query:string -> ContactBook -> Contact list
+SearchByPhone.searchByPhone : query:string -> ContactBook -> Contact list
 ```
 
 ## Functional programming concepts used
@@ -91,15 +91,15 @@ SearchByPhone.search   : query:string -> ContactBook -> Contact list
 
 ## Team
 
-| Member        | Responsibility                                                                       |
-| ------------- | ------------------------------------------------------------------------------------ |
-| @NadaAhmed159 | Skeleton, `Models.fs` ,`Validation.fs`, `Program.fs`, integration, README, PR review |
-| NAME 2        | `AddContact.fs`                                                                      |
-| @YaraHossam1  | `SearchByName.fs`                                                                    |
-| NAME 4        | `SearchByPhone.fs`                                                                   |
-| NAME 5        | `EditContact.fs`                                                                     |
-| NAME 6        | `DeleteContact.fs`, `Storage.fs`                                                     |
-| NAME 7        | `MainForm.fs` (GUI)                                                                  |
+| Member             | Responsibility                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| @NadaAhmed159      | Skeleton, `Models.fs` ,`Validation.fs`, `Program.fs`, integration, README, PR review |
+| @Bo4o0o            | `AddContact.fs`,`Storage.fs`                                                         |
+| @YaraHossam1       | `SearchByName.fs`                                                                    |
+| @amr-salah-shaheen | `SearchByPhone.fs`                                                                   |
+| @Adhvm1            | `EditContact.fs`                                                                     |
+| @hania505          | `DeleteContact.fs`                                                                   |
+| @mikasa-ackernnan  | `MainForm.fs` (GUI)                                                                  |
 
 ## Contributing workflow
 
