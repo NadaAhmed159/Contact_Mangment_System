@@ -6,91 +6,291 @@ open System.Windows.Forms
 open Models
 
 let create () : Form =
-    let form = new Form(Text = "Contact Manager", Width = 760, Height = 500)
+    let accent = Color.FromArgb(37, 99, 235)
+    let ink = Color.FromArgb(31, 41, 55)
+    let muted = Color.FromArgb(107, 114, 128)
+    let canvas = Color.FromArgb(245, 247, 250)
 
-    let root = new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4)
-    root.Padding <- Padding(8)
-    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76.0f)) |> ignore
-    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38.0f)) |> ignore
+    let form =
+        new Form(
+            Text = "Contact Manager",
+            Width = 1000,
+            Height = 680,
+            MinimumSize = Size(760, 560),
+            StartPosition = FormStartPosition.CenterScreen,
+            BackColor = canvas,
+            Font = new Font("Segoe UI", 9.0f),
+            AutoScaleMode = AutoScaleMode.Font
+        )
+
+    let root =
+        new TableLayoutPanel(
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 5,
+            Padding = Padding(24, 18, 24, 18),
+            BackColor = canvas
+        )
+
+    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 72.0f)) |> ignore
+    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 138.0f)) |> ignore
+    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54.0f)) |> ignore
     root.RowStyles.Add(new RowStyle(SizeType.Percent, 100.0f)) |> ignore
-    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 0.0f)) |> ignore
+    root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48.0f)) |> ignore
+
+    let header = new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1)
+    header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 72.0f)) |> ignore
+    header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28.0f)) |> ignore
+
+    let headingPanel = new Panel(Dock = DockStyle.Fill)
+    let title =
+        new Label(
+            Text = "Contact Manager",
+            AutoSize = true,
+            Location = Point(0, 0),
+            Font = new Font("Segoe UI", 21.0f, FontStyle.Bold),
+            ForeColor = ink
+        )
+
+    let subtitle =
+        new Label(
+            Text = "Keep your people and their details in one place.",
+            AutoSize = true,
+            Location = Point(2, 42),
+            Font = new Font("Segoe UI", 9.0f),
+            ForeColor = muted
+        )
+
+    headingPanel.Controls.Add(title)
+    headingPanel.Controls.Add(subtitle)
+
+    let contactCountLabel =
+        new Label(
+            Text = "0 CONTACTS",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleRight,
+            Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
+            ForeColor = accent
+        )
+
+    header.Controls.Add(headingPanel, 0, 0) |> ignore
+    header.Controls.Add(contactCountLabel, 1, 0) |> ignore
+
+    let addCard =
+        new TableLayoutPanel(
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 2,
+            Padding = Padding(16, 10, 16, 12),
+            BackColor = Color.White
+        )
+
+    addCard.RowStyles.Add(new RowStyle(SizeType.Absolute, 30.0f)) |> ignore
+    addCard.RowStyles.Add(new RowStyle(SizeType.Percent, 100.0f)) |> ignore
+
+    let addTitle =
+        new Label(
+            Text = "Add a contact",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = new Font("Segoe UI", 11.0f, FontStyle.Bold),
+            ForeColor = ink
+        )
 
     let inputPanel =
         new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 2)
 
-    inputPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34.0f)) |> ignore
-    inputPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25.0f)) |> ignore
-    inputPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26.0f)) |> ignore
-    inputPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15.0f)) |> ignore
-    inputPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24.0f)) |> ignore
+    [ 26.0f; 26.0f; 28.0f; 20.0f ]
+    |> List.iter (fun width -> inputPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width)) |> ignore)
+
+    inputPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 23.0f)) |> ignore
     inputPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100.0f)) |> ignore
 
-    let nameLabel = new Label(Text = "Name", Dock = DockStyle.Fill)
-    let phoneLabel = new Label(Text = "Phone", Dock = DockStyle.Fill)
-    let emailLabel = new Label(Text = "Email (optional)", Dock = DockStyle.Fill)
-    let nameInput = new TextBox(Dock = DockStyle.Fill)
-    let phoneInput = new TextBox(Dock = DockStyle.Fill)
-    let emailInput = new TextBox(Dock = DockStyle.Fill)
-    let addButton = new Button(Text = "Add contact", Dock = DockStyle.Fill)
+    let makeLabel text =
+        new Label(
+            Text = text,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.BottomLeft,
+            ForeColor = muted,
+            Margin = Padding(4, 0, 8, 2)
+        )
 
-    inputPanel.Controls.Add(nameLabel, 0, 0) |> ignore
-    inputPanel.Controls.Add(phoneLabel, 1, 0) |> ignore
-    inputPanel.Controls.Add(emailLabel, 2, 0) |> ignore
+    let makeTextBox () =
+        new TextBox(
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 10.0f),
+            Margin = Padding(4, 4, 10, 2)
+        )
+
+    let nameInput = makeTextBox ()
+    let phoneInput = makeTextBox ()
+    let emailInput = makeTextBox ()
+    let addButton =
+        new Button(
+            Text = "Add contact",
+            Dock = DockStyle.Fill,
+            BackColor = accent,
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
+            Margin = Padding(4, 4, 0, 2),
+            Cursor = Cursors.Hand
+        )
+
+    addButton.FlatAppearance.BorderSize <- 0
+
+    inputPanel.Controls.Add(makeLabel "Name", 0, 0) |> ignore
+    inputPanel.Controls.Add(makeLabel "Phone", 1, 0) |> ignore
+    inputPanel.Controls.Add(makeLabel "Email (optional)", 2, 0) |> ignore
     inputPanel.Controls.Add(nameInput, 0, 1) |> ignore
     inputPanel.Controls.Add(phoneInput, 1, 1) |> ignore
     inputPanel.Controls.Add(emailInput, 2, 1) |> ignore
     inputPanel.Controls.Add(addButton, 3, 1) |> ignore
+    addCard.Controls.Add(addTitle, 0, 0) |> ignore
+    addCard.Controls.Add(inputPanel, 0, 1) |> ignore
 
     let searchPanel =
-        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = Padding(0, 4, 0, 4))
+        new TableLayoutPanel(
+            Dock = DockStyle.Fill,
+            ColumnCount = 4,
+            RowCount = 1,
+            Padding = Padding(0, 7, 0, 7)
+        )
 
-    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80.0f)) |> ignore
-    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 105.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 125.0f)) |> ignore
     searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
+    searchPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82.0f)) |> ignore
 
     let searchLabel =
-        new Label(Text = "Search by", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft)
+        new Label(
+            Text = "Find contacts",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
+            ForeColor = ink
+        )
 
-    let searchMode = new ComboBox(Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList)
+    let searchMode =
+        new ComboBox(Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList, Margin = Padding(3, 2, 8, 2))
+
     searchMode.Items.Add("Name") |> ignore
     searchMode.Items.Add("Phone") |> ignore
     searchMode.SelectedIndex <- 0
-    let searchInput = new TextBox(Dock = DockStyle.Fill)
 
+    let searchInput =
+        new TextBox(
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 10.0f),
+            Margin = Padding(3, 2, 8, 2)
+        )
+
+    let clearButton =
+        new Button(
+            Text = "Clear",
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            ForeColor = ink,
+            FlatStyle = FlatStyle.Flat,
+            Margin = Padding(2),
+            Cursor = Cursors.Hand
+        )
+
+    clearButton.FlatAppearance.BorderColor <- Color.FromArgb(209, 213, 219)
     searchPanel.Controls.Add(searchLabel, 0, 0) |> ignore
     searchPanel.Controls.Add(searchMode, 1, 0) |> ignore
     searchPanel.Controls.Add(searchInput, 2, 0) |> ignore
+    searchPanel.Controls.Add(clearButton, 3, 0) |> ignore
 
-    let listContainer = new Panel(Dock = DockStyle.Fill)
+    let listContainer = new Panel(Dock = DockStyle.Fill, BackColor = Color.White, Padding = Padding(1))
 
-    let list = new ListView(Dock = DockStyle.Fill, View = View.Details, FullRowSelect = true, MultiSelect = false)
-    list.Columns.Add("Name", 220) |> ignore
-    list.Columns.Add("Phone", 180) |> ignore
-    list.Columns.Add("Email", 280) |> ignore
+    let list =
+        new ListView(
+            Dock = DockStyle.Fill,
+            View = View.Details,
+            FullRowSelect = true,
+            MultiSelect = false,
+            GridLines = true,
+            BorderStyle = BorderStyle.None,
+            BackColor = Color.White,
+            ForeColor = ink,
+            Font = new Font("Segoe UI", 9.5f),
+            HideSelection = false
+        )
+
+    list.Columns.Add("Name", 280) |> ignore
+    list.Columns.Add("Phone", 210) |> ignore
+    list.Columns.Add("Email", 390) |> ignore
 
     let noResultsLabel =
         new Label(
-            Text = "No contacts found.",
-            Dock = DockStyle.Top,
-            Height = 28,
+            Text = "No contacts yet. Add your first contact above.",
+            Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
-            ForeColor = Color.DimGray,
+            ForeColor = muted,
+            Font = new Font("Segoe UI", 10.0f),
             Visible = false
         )
 
     listContainer.Controls.Add(list)
     listContainer.Controls.Add(noResultsLabel)
 
+    let footer = new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1)
+    footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
+    footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230.0f)) |> ignore
+
+    let statusLabel =
+        new Label(
+            Text = "Ready",
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            ForeColor = muted
+        )
+
     let actionPanel =
-        new FlowLayoutPanel(Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Padding = Padding(0, 6, 0, 0), Visible = false)
+        new FlowLayoutPanel(
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Padding = Padding(0, 5, 0, 0)
+        )
 
-    let deleteButton = new Button(Text = "Delete contact", Width = 120, Height = 30, Visible = false)
+    let deleteButton =
+        new Button(
+            Text = "Delete",
+            Width = 88,
+            Height = 32,
+            Visible = false,
+            BackColor = Color.White,
+            ForeColor = Color.FromArgb(185, 28, 28),
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        )
+
+    let editButton =
+        new Button(
+            Text = "Edit",
+            Width = 78,
+            Height = 32,
+            Visible = false,
+            BackColor = Color.White,
+            ForeColor = ink,
+            FlatStyle = FlatStyle.Flat,
+            Cursor = Cursors.Hand
+        )
+
+    deleteButton.FlatAppearance.BorderColor <- Color.FromArgb(252, 165, 165)
+    editButton.FlatAppearance.BorderColor <- Color.FromArgb(209, 213, 219)
     actionPanel.Controls.Add(deleteButton)
+    actionPanel.Controls.Add(editButton)
+    footer.Controls.Add(statusLabel, 0, 0) |> ignore
+    footer.Controls.Add(actionPanel, 1, 0) |> ignore
 
-    root.Controls.Add(inputPanel, 0, 0) |> ignore
-    root.Controls.Add(searchPanel, 0, 1) |> ignore
-    root.Controls.Add(listContainer, 0, 2) |> ignore
-    root.Controls.Add(actionPanel, 0, 3) |> ignore
+    root.Controls.Add(header, 0, 0) |> ignore
+    root.Controls.Add(addCard, 0, 1) |> ignore
+    root.Controls.Add(searchPanel, 0, 2) |> ignore
+    root.Controls.Add(listContainer, 0, 3) |> ignore
+    root.Controls.Add(footer, 0, 4) |> ignore
     form.Controls.Add(root)
 
     let book = ref emptyBook
@@ -102,14 +302,15 @@ let create () : Form =
         addButton.Enabled <- false
         searchInput.Enabled <- false
         searchMode.Enabled <- false
+        clearButton.Enabled <- false
         deleteButton.Enabled <- false
+        editButton.Enabled <- false
         MessageBox.Show(error, "Could not load contacts") |> ignore
 
-    let updateDeleteVisibility () =
+    let updateActionVisibility () =
         let hasSelection = list.SelectedItems.Count > 0 && deleteButton.Enabled
         deleteButton.Visible <- hasSelection
-        actionPanel.Visible <- hasSelection
-        root.RowStyles.[3].Height <- if hasSelection then 42.0f else 0.0f
+        editButton.Visible <- hasSelection
 
     let displayContacts (contacts: Contact list) =
         list.Items.Clear()
@@ -131,13 +332,13 @@ let create () : Form =
 
         displayContacts matchingContacts
         let hasSearchQuery = not (String.IsNullOrWhiteSpace searchInput.Text)
-        noResultsLabel.Visible <- hasSearchQuery && List.isEmpty matchingContacts
-        updateDeleteVisibility ()
-
-    searchInput.TextChanged.Add(fun _ -> refresh ())
-    searchMode.SelectedIndexChanged.Add(fun _ -> refresh ())
-
-    list.SelectedIndexChanged.Add(fun _ -> updateDeleteVisibility ())
+        noResultsLabel.Text <-
+            if hasSearchQuery then "No contacts match your search."
+            else "No contacts yet. Add your first contact above."
+        noResultsLabel.Visible <- List.isEmpty matchingContacts
+        contactCountLabel.Text <- $"{Map.count book.Value} CONTACTS"
+        statusLabel.Text <- $"{Map.count book.Value} contacts"
+        updateActionVisibility ()
 
     let tryGetSelectedContact () : Contact option =
         if list.SelectedItems.Count = 0 then
@@ -146,6 +347,132 @@ let create () : Form =
             match list.SelectedItems.[0].Tag with
             | :? Contact as contact -> Some contact
             | _ -> None
+
+    let resizeListColumns () =
+        let availableWidth = max 300 (list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4)
+        let nameWidth = int (float availableWidth * 0.34)
+        let phoneWidth = int (float availableWidth * 0.26)
+        list.Columns.[0].Width <- nameWidth
+        list.Columns.[1].Width <- phoneWidth
+        list.Columns.[2].Width <- availableWidth - nameWidth - phoneWidth
+
+    let showEditDialog (contact: Contact) =
+        let dialog =
+            new Form(
+                Text = "Edit contact",
+                Width = 460,
+                Height = 290,
+                MinimumSize = Size(460, 290),
+                MaximumSize = Size(460, 290),
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                BackColor = canvas,
+                Font = new Font("Segoe UI", 9.0f),
+                AutoScaleMode = AutoScaleMode.Font
+            )
+
+        let dialogLayout =
+            new TableLayoutPanel(
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 4,
+                Padding = Padding(20),
+                BackColor = canvas
+            )
+
+        dialogLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90.0f)) |> ignore
+        dialogLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
+        dialogLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.0f)) |> ignore
+        dialogLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 33.0f)) |> ignore
+        dialogLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 34.0f)) |> ignore
+        dialogLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48.0f)) |> ignore
+
+        let editName = makeTextBox ()
+        let editPhone = makeTextBox ()
+        let editEmail = makeTextBox ()
+        editName.Text <- contact.Name
+        editPhone.Text <- contact.Phone
+        editEmail.Text <- contact.Email
+
+        let addDialogField (row: int) (label: string) (input: TextBox) =
+            let fieldLabel =
+                new Label(
+                    Text = label,
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleLeft,
+                    ForeColor = muted
+                )
+
+            input.Margin <- Padding(3, 7, 3, 3)
+            dialogLayout.Controls.Add(fieldLabel, 0, row) |> ignore
+            dialogLayout.Controls.Add(input, 1, row) |> ignore
+
+        addDialogField 0 "Name" editName
+        addDialogField 1 "Phone" editPhone
+        addDialogField 2 "Email" editEmail
+
+        let dialogActions =
+            new FlowLayoutPanel(
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false
+            )
+
+        let saveButton =
+            new Button(
+                Text = "Save changes",
+                Width = 112,
+                Height = 32,
+                BackColor = accent,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            )
+
+        let cancelButton =
+            new Button(
+                Text = "Cancel",
+                Width = 82,
+                Height = 32,
+                BackColor = Color.White,
+                ForeColor = ink,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            )
+
+        saveButton.FlatAppearance.BorderSize <- 0
+        cancelButton.FlatAppearance.BorderColor <- Color.FromArgb(209, 213, 219)
+        cancelButton.DialogResult <- DialogResult.Cancel
+        dialogActions.Controls.Add(saveButton)
+        dialogActions.Controls.Add(cancelButton)
+        dialogLayout.Controls.Add(dialogActions, 0, 3)
+        dialogLayout.SetColumnSpan(dialogActions, 2)
+        dialog.Controls.Add(dialogLayout)
+        dialog.AcceptButton <- saveButton
+        dialog.CancelButton <- cancelButton
+
+        saveButton.Click.Add(fun _ ->
+            match EditContact.editContact book.Value contact.Id editName.Text editPhone.Text editEmail.Text with
+            | Error error ->
+                MessageBox.Show(error, "Could not edit contact") |> ignore
+            | Ok updatedBook ->
+                match Storage.saveContacts updatedBook with
+                | Error error ->
+                    MessageBox.Show(error, "Could not save contacts") |> ignore
+                | Ok () ->
+                    book.Value <- updatedBook
+                    dialog.DialogResult <- DialogResult.OK)
+
+        dialog.ShowDialog(form)
+
+    searchInput.TextChanged.Add(fun _ -> refresh ())
+    searchMode.SelectedIndexChanged.Add(fun _ -> refresh ())
+    list.SelectedIndexChanged.Add(fun _ -> updateActionVisibility ())
+    list.Resize.Add(fun _ -> resizeListColumns ())
+    clearButton.Click.Add(fun _ -> searchInput.Clear())
 
     addButton.Click.Add(fun _ ->
         match AddContact.addContact book.Value nameInput.Text phoneInput.Text emailInput.Text with
@@ -161,7 +488,15 @@ let create () : Form =
                 nameInput.Clear()
                 phoneInput.Clear()
                 emailInput.Clear()
-                MessageBox.Show("Contact added successfully.", "Contact added") |> ignore)
+                statusLabel.Text <- "Contact added successfully.")
+
+    editButton.Click.Add(fun _ ->
+        match tryGetSelectedContact () with
+        | None -> ()
+        | Some contact ->
+            if showEditDialog contact = DialogResult.OK then
+                refresh ()
+                statusLabel.Text <- "Contact updated successfully.")
 
     deleteButton.Click.Add(fun _ ->
         match tryGetSelectedContact () with
@@ -188,7 +523,7 @@ let create () : Form =
                     | Ok () ->
                         book.Value <- updatedBook
                         refresh ()
-                        MessageBox.Show("Contact deleted successfully.", "Contact deleted") |> ignore
+                        statusLabel.Text <- "Contact deleted successfully."
             | _ -> ())
 
     refresh ()
